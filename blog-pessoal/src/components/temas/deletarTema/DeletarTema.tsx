@@ -1,108 +1,47 @@
-import React, { useEffect, useState } from 'react'
-import { Card, CardActions, CardContent, Button, Typography } from '@material-ui/core';
-import { Box } from '@mui/material';
-import './DeletarTema.css';
-import { useNavigate, useParams } from 'react-router-dom'
-import { buscaId, deleteId } from '../../../services/Service';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import Tema from '../../../models/Tema';
-import { TokenState } from '../../../store/tokens/tokensReducer';
-import { useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
-
+import { buscaId, deleteId } from '../../../services/Service';
+import { useAuth } from '../../../hooks/useAuth';
+import { notify } from '../../../utils/notify';
+import ConfirmCard from '../../ui/ConfirmCard';
 
 function DeletarTema() {
-  let navigate = useNavigate();
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const token = useSelector<TokenState, TokenState["tokens"]>(
-    (state) => state.tokens
-  );
-  const [tema, setTema] = useState<Tema>()
+  const { token, header } = useAuth();
+  const [tema, setTema] = useState<Tema>();
+  const [apagando, setApagando] = useState(false);
 
   useEffect(() => {
-    if (token == "") {
-      toast.error('Você precisa estar logado', {
-        position: "top-right",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: false,
-        theme: "colored",
-        progress: undefined,
-      });
-      navigate("/login")
-
+    if (id !== undefined && token !== '') {
+      buscaId(`/temas/${id}`, setTema, header).catch(() => notify.error('Tema não encontrado.'));
     }
-  }, [token])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, token]);
 
-  useEffect(() => {
-    if (id !== undefined) {
-      findById(id)
+  async function sim() {
+    setApagando(true);
+    try {
+      await deleteId(`/temas/${id}`, header);
+      notify.success('Tema apagado.');
+      navigate('/temas');
+    } catch (error) {
+      notify.error('Não foi possível apagar. Pode haver postagens usando este tema.');
+      setApagando(false);
     }
-  }, [id])
-
-  async function findById(id: string) {
-    buscaId(`/temas/${id}`, setTema, {
-      headers: {
-        'Authorization': token
-      }
-    })
-  }
-
-  function sim() {
-    navigate('/temas')
-    deleteId(`/temas/${id}`, {
-      headers: {
-        'Authorization': token
-      }
-    });
-    toast.success('Tema deletado com sucesso', {
-      position: "top-right",
-      autoClose: 2000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: false,
-      draggable: false,
-      theme: "colored",
-      progress: undefined,
-    });
-  }
-
-  function nao() {
-    navigate('/temas')
   }
 
   return (
-    <>
-      <Box m={2}>
-        <Card variant="outlined">
-          <CardContent>
-            <Box justifyContent="center">
-              <Typography color="textSecondary" gutterBottom>
-                Deseja deletar o Tema:
-              </Typography>
-              <Typography color="textSecondary">
-                {tema?.descricao}
-              </Typography>
-            </Box>
-          </CardContent>
-          <CardActions>
-            <Box display="flex" justifyContent="start" ml={1.0} mb={2} >
-              <Box mx={2}>
-                <Button onClick={sim} variant="contained" className="marginLeft button" size='large' color="primary">
-                  Sim
-                </Button>
-              </Box>
-              <Box mx={2}>
-                <Button onClick={nao} className='button' variant="contained" size='large' color="secondary">
-                  Não
-                </Button>
-              </Box>
-            </Box>
-          </CardActions>
-        </Card>
-      </Box>
-    </>
+    <ConfirmCard
+      titulo="Tirar este post-it do mural?"
+      tipo="o tema"
+      nome={tema?.descricao}
+      carregando={apagando}
+      onConfirm={sim}
+      onCancel={() => navigate('/temas')}
+    />
   );
 }
+
 export default DeletarTema;

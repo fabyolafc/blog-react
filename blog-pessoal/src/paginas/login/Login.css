@@ -1,39 +1,202 @@
-.back-login{
-    width: 100vw;
-    min-height: 100vh;
-    background-image: url(https://i.imgur.com/wDR7tZt.jpg);
-    background-size: cover;
-    background-repeat: no-repeat;
+/* Layout compartilhado por Login e Cadastro */
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.1fr);
 }
 
-.textos1{
-    font-weight: bold !important;
-    text-decoration: none;
-    color: rgb(0, 0, 0);
+/* ----- capa de livro ----- */
+.auth-cover {
+  position: relative;
+  background: var(--wine);
+  background-image:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0) 28px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px);
+  color: #fbeeee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 32px;
+  overflow: hidden;
 }
 
-/*
-.MuiFormLabel-root{
-    color: #ffffff!important;
-    font-weight: bold!important;
-}
-*/
-
-.button {
-    background: #6a7dfe; background: -webkit-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: -o-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: -moz-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: linear-gradient(to left, #21d4fd, #b721ff);
+/* lombada com costura */
+.auth-cover::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 18px;
+  border-right: 2px dashed rgba(255, 255, 255, 0.25);
 }
 
-.imagem{
-    background-image: url(https://i.imgur.com/y6uAOGC.png);
-    background-repeat: no-repeat;
-    width: 100vw;
-    min-height: 100vh;
-    background-position: center;
- }
- 
-.text-decorator-none{
-    text-decoration: none;
+.auth-cover-inner {
+  max-width: 380px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.auth-cover .polaroid {
+  position: relative;
+  background: #fffdf8;
+  padding: 12px 12px 14px;
+  width: 230px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3);
+  transform: rotate(-4deg);
+  margin-bottom: 28px;
+  transition: transform 0.3s ease;
+}
+
+.auth-cover .polaroid:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+.auth-cover .polaroid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.auth-cover .polaroid-caption {
+  display: block;
+  font-family: var(--font-hand);
+  color: var(--ink);
+  font-size: 1.35rem;
+  margin-top: 8px;
+}
+
+.auth-cover-title {
+  font-family: var(--font-title);
+  color: #fff;
+  font-size: 2.6rem;
+  margin: 0 0 8px;
+}
+
+.auth-cover-title span {
+  font-family: var(--font-hand);
+  color: #f3c9c9;
+  font-size: 3rem;
+}
+
+.auth-cover-text {
+  color: #f1d9d9;
+  margin: 0 0 24px;
+}
+
+.books {
+  width: 220px;
+  max-width: 100%;
+}
+
+/* ----- lado do formulário ----- */
+.auth-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 470px;
+}
+
+.auth-card h1 {
+  font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+}
+
+.auth-sub {
+  color: var(--ink-soft);
+  margin: -4px 0 24px;
+}
+
+.auth-switch {
+  margin: 22px 0 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.auth-switch a {
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--wine);
+}
+
+.auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.auth-wait {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+  margin: 10px 0 0;
+}
+
+.auth .form-actions {
+  justify-content: stretch;
+}
+
+.auth .form-actions .btn {
+  flex: 1;
+}
+
+.btn[disabled] {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+/* ----- responsivo ----- */
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-cover {
+    padding: 36px 20px 40px;
+  }
+
+  .auth-cover::after {
+    display: none;
+  }
+
+  .auth-cover .polaroid {
+    width: 180px;
+    margin-bottom: 16px;
+  }
+
+  .auth-cover-title {
+    font-size: 2rem;
+  }
+
+  .auth-cover-title span {
+    font-size: 2.3rem;
+  }
+
+  .auth-cover-text {
+    margin-bottom: 0;
+  }
+
+  .books {
+    display: none;
+  }
+
+  .auth-form-side {
+    padding: 32px 16px 48px;
+    margin-top: -24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .field-row {
+    grid-template-columns: 1fr;
+  }
 }

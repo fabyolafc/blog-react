@@ -1,121 +1,83 @@
-import React, { useState, useEffect, ChangeEvent } from 'react'
-import { Container, Typography, TextField, Button } from "@material-ui/core"
-import { useNavigate, useParams } from 'react-router-dom'
-import './CadastroTema.css';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Tema from '../../../models/Tema';
 import { buscaId, post, put } from '../../../services/Service';
-import { useSelector } from 'react-redux';
-import { TokenState } from '../../../store/tokens/tokensReducer';
-import { toast } from 'react-toastify';
+import { useAuth } from '../../../hooks/useAuth';
+import { notify } from '../../../utils/notify';
+import './CadastroTema.css';
 
 function CadastroTema() {
-    let navigate = useNavigate();
+    const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
-    const token = useSelector<TokenState, TokenState["tokens"]>(
-        (state) => state.tokens
-    );
-    const [tema, setTema] = useState<Tema>({
-        id: 0,
-        descricao: ''
-    })
+    const { token, header } = useAuth();
+    const [salvando, setSalvando] = useState(false);
+    const [tema, setTema] = useState<Tema>({ id: 0, descricao: '' });
 
     useEffect(() => {
-        if (token == "") {
-            toast.error('Você precisa estar logado', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-            });
-            navigate("/login")
-
+        if (id !== undefined && token !== '') {
+            buscaId(`/temas/${id}`, setTema, header).catch(() => notify.error('Tema não encontrado.'));
         }
-    }, [token])
-
-    useEffect(() => {
-        if (id !== undefined) {
-            findById(id)
-        }
-    }, [id])
-
-    async function findById(id: string) {
-        buscaId(`/temas/${id}`, setTema, {
-            headers: {
-                'Authorization': token
-            }
-        })
-    }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, token]);
 
     function updatedTema(e: ChangeEvent<HTMLInputElement>) {
-
-        setTema({
-            ...tema,
-            [e.target.name]: e.target.value,
-        })
-
+        setTema({ ...tema, [e.target.name]: e.target.value });
     }
 
-    async function onSubmit(e: ChangeEvent<HTMLFormElement>) {
-        e.preventDefault()
-        console.log("tema " + JSON.stringify(tema))
-
-        if (id !== undefined) {
-            console.log(tema)
-            put(`/temas`, tema, setTema, {
-                headers: {
-                    'Authorization': token
-                }
-            })
-            toast.success('Tema atualizado com sucesso', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-            });
-        } else {
-            post(`/temas`, tema, setTema, {
-                headers: {
-                    'Authorization': token
-                }
-            })
-            toast.success('Tema cadastrado com sucesso', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-            });
+    async function onSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        if (tema.descricao.trim().length < 3) {
+            notify.warn('O tema precisa ter pelo menos 3 caracteres.');
+            return;
         }
-        back()
 
-    }
-
-    function back() {
-        navigate('/temas')
+        setSalvando(true);
+        try {
+            if (id !== undefined) {
+                await put('/temas', tema, setTema, header);
+                notify.success('Tema atualizado!');
+            } else {
+                await post('/temas', tema, setTema, header);
+                notify.success('Tema criado!');
+            }
+            navigate('/temas');
+        } catch (error) {
+            notify.error('Não foi possível salvar o tema.');
+        } finally {
+            setSalvando(false);
+        }
     }
 
     return (
-        <Container maxWidth="sm" className="topo">
-            <form onSubmit={onSubmit}>
-                <Typography variant="h3" color="textSecondary" component="h1" align="center" >Formulário de cadastro tema</Typography>
-                <TextField value={tema.descricao} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedTema(e)} id="descricao" label="descricao" variant="outlined" name="descricao" margin="normal" fullWidth />
-                <Button type="submit" variant="contained" color="primary" className='button'>
-                    Finalizar
-                </Button>
-            </form>
-        </Container>
-    )
+        <section className="page">
+            <div className="container tema-form-wrap">
+                <form onSubmit={onSubmit} className="sticky sticky-yellow tema-form">
+                    <span className="pin" aria-hidden="true" />
+                    <span className="eyebrow">{id ? 'reescrevendo o post-it' : 'um novo post-it'}</span>
+                    <h1>{id ? 'Editar tema' : 'Novo tema'}</h1>
+
+                    <div className="field">
+                        <label htmlFor="descricao">Descrição</label>
+                        <input
+                            id="descricao"
+                            name="descricao"
+                            placeholder="ex.: livros, tecnologia, viagens..."
+                            value={tema.descricao}
+                            onChange={updatedTema}
+                            autoFocus
+                        />
+                    </div>
+
+                    <div className="form-actions">
+                        <Link to="/temas" className="btn btn-ghost">Cancelar</Link>
+                        <button type="submit" className="btn btn-primary" disabled={salvando}>
+                            {salvando ? <span className="loading-dots">Salvando</span> : 'Salvar tema'}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    );
 }
 
 export default CadastroTema;

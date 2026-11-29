@@ -1,10 +1,13 @@
-.topo{
-    margin-top: 20px;
+.form-page {
+  max-width: 720px;
 }
 
-.button {
-    background: #6a7dfe; background: -webkit-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: -o-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: -moz-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: linear-gradient(to left, #21d4fd, #b721ff);
+.post-form-title {
+  font-size: clamp(1.7rem, 3.5vw, 2.2rem);
+  margin-bottom: 22px;
+}
+
+.btn[disabled] {
+  opacity: 0.75;
+  cursor: wait;
 }

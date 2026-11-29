@@ -1,0 +1,42 @@
+.confirm-wrap {
+  max-width: 560px;
+  padding-top: 24px;
+}
+
+.confirm-card {
+  text-align: center;
+}
+
+.confirm-card h1 {
+  font-size: clamp(1.6rem, 3.5vw, 2rem);
+}
+
+.confirm-card p {
+  color: var(--ink-soft);
+  line-height: 32px;
+}
+
+.confirm-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--wine-soft);
+  color: var(--wine);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-icon svg {
+  font-size: 2rem;
+}
+
+.confirm-actions {
+  justify-content: center;
+}
+
+.btn[disabled] {
+  opacity: 0.75;
+  cursor: wait;
+}

@@ -1,119 +1,100 @@
-import React, { useState, useEffect, ChangeEvent } from 'react';
-import { Grid, Typography, TextField, Button } from '@material-ui/core';
-import { Box } from '@mui/material';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { login } from '../../services/Service';
 import UserLogin from '../../models/UserLogin';
-import { useDispatch } from 'react-redux';
-import { addId, addToken } from "../../store/tokens/actions";
-import { toast } from 'react-toastify';
+import { addId, addToken } from '../../store/tokens/actions';
+import { notify } from '../../utils/notify';
+import AuthCover from './AuthCover';
 import './Login.css';
 
+const vazio: UserLogin = { id: 0, nome: '', usuario: '', foto: '', senha: '', token: '' };
+
 function Login() {
-    let navigate = useNavigate();
+    const navigate = useNavigate();
     const dispatch = useDispatch();
-    const [token, setToken] = useState('');
-
-    const [userLogin, setUserLogin] = useState<UserLogin>({
-        id: 0,
-        nome: '',
-        usuario: '',
-        foto: '',
-        senha: '',
-        token: ''
-    });
-
-    const [respUserLogin, setRespUserLogin] = useState<UserLogin>({
-        id: 0,
-        nome: '',
-        usuario: '',
-        senha: '',
-        token: '',
-        foto: ""
-    })
+    const [carregando, setCarregando] = useState(false);
+    const [userLogin, setUserLogin] = useState<UserLogin>(vazio);
+    const [respUserLogin, setRespUserLogin] = useState<UserLogin>(vazio);
 
     function updatedModel(e: ChangeEvent<HTMLInputElement>) {
-        setUserLogin({
-            ...userLogin,
-            [e.target.name]: e.target.value
-        })
-    };
+        setUserLogin({ ...userLogin, [e.target.name]: e.target.value });
+    }
 
     useEffect(() => {
-        if (token != '') {
-            dispatch(addToken(token))
+        if (respUserLogin.token !== '') {
+            dispatch(addToken(respUserLogin.token));
+            dispatch(addId(respUserLogin.id.toString()));
             navigate('/home');
         }
-    }, [token])
+    }, [respUserLogin.token, respUserLogin.id, dispatch, navigate]);
 
-    useEffect(() => {
-        if (respUserLogin.token !== "") {
-            dispatch(addToken(respUserLogin.token))
-            dispatch(addId(respUserLogin.id.toString()))
-            navigate('/home')
-        }
-    }, [respUserLogin.token])
-
-    async function onSubmit(e: ChangeEvent<HTMLFormElement>) {
+    async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-
+        setCarregando(true);
         try {
-            await login(`/usuarios/logar`, userLogin, setRespUserLogin)
-
-            toast.success('Usuário logado com sucesso!', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-                });
+            await login('/usuarios/logar', userLogin, setRespUserLogin);
+            notify.success('Que bom te ver por aqui!');
         } catch (error) {
-            toast.error('Dados do usuário inconsistentes. Erro ao logar!', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-                });
+            notify.error('Usuário ou senha incorretos.');
+        } finally {
+            setCarregando(false);
         }
     }
 
-
     return (
-        <Grid container direction='row' justifyContent='center' alignItems='center' className='back-login'>
-            <Grid alignItems='center' sm={6} xs={12}>
-                <Box paddingX={10}>
-                    <form onSubmit={onSubmit}>
-                        <Typography variant='h3' gutterBottom color='textPrimary' component='h3' align='center' className='textos1'>Entrar</Typography>
-                        <TextField value={userLogin.usuario} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='usuario' label='Usuário' variant='outlined' placeholder='Insira o seu E-mail' name='usuario' margin='normal' fullWidth />
-                        <TextField value={userLogin.senha} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='senha' label='Senha' variant='outlined' name='senha' margin='normal' type='password' fullWidth />
-                        <Box marginTop={2} textAlign='center'>
-                            <Button className='button' type='submit' variant='contained' color='primary'>
-                                Logar
-                            </Button>
-                        </Box>
-                    </form>
-                    <Box display='flex' justifyContent='center' marginTop={2}>
-                        <Box marginRight={1}>
-                            <Typography variant='subtitle1' gutterBottom align='center'>Não tem uma conta?</Typography>
-                        </Box>
-                        <Link to='/cadastrousuario' className='text-decorator-none'>
-                            <Typography variant='subtitle1' gutterBottom align='center' className='textos1'>Cadastre-se</Typography>
-                        </Link>
-                    </Box>
-                </Box>
-            </Grid>
-            <Grid sm={6} xs={12} className='imagem'>
+        <div className="auth">
+            <AuthCover />
 
-            </Grid>
-        </Grid>
-    )
+            <section className="auth-form-side">
+                <div className="auth-card notebook spiral">
+                    <span className="eyebrow">bem-vindo(a) de volta</span>
+                    <h1>Abra o seu caderno</h1>
+                    <p className="auth-sub">Entre para ler e escrever novas páginas.</p>
+
+                    <form onSubmit={onSubmit}>
+                        <div className="field">
+                            <label htmlFor="usuario">E-mail</label>
+                            <input
+                                id="usuario"
+                                name="usuario"
+                                type="email"
+                                placeholder="voce@email.com"
+                                autoComplete="email"
+                                value={userLogin.usuario}
+                                onChange={updatedModel}
+                                required
+                            />
+                        </div>
+                        <div className="field">
+                            <label htmlFor="senha">Senha</label>
+                            <input
+                                id="senha"
+                                name="senha"
+                                type="password"
+                                placeholder="••••••••"
+                                autoComplete="current-password"
+                                value={userLogin.senha}
+                                onChange={updatedModel}
+                                required
+                            />
+                        </div>
+
+                        <button className="btn btn-primary btn-block" type="submit" disabled={carregando}>
+                            {carregando ? <span className="loading-dots">Entrando</span> : 'Entrar'}
+                        </button>
+                        {carregando && (
+                            <p className="auth-wait">O servidor pode levar até 1 minuto para acordar ☕</p>
+                        )}
+                    </form>
+
+                    <p className="auth-switch">
+                        Ainda não tem uma conta? <Link to="/cadastrousuario">Cadastre-se</Link>
+                    </p>
+                </div>
+            </section>
+        </div>
+    );
 }
 
 export default Login;

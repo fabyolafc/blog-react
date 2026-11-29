@@ -1,59 +1,49 @@
 import React from 'react';
-import InstagramIcon from '@material-ui/icons/Instagram';
-import FacebookIcon from '@material-ui/icons/Facebook';
-import LinkedInIcon from '@material-ui/icons/LinkedIn';
-import { Typography, Grid } from '@material-ui/core';
-import { Box } from '@mui/material';
 import { useSelector } from 'react-redux';
+import InstagramIcon from '@mui/icons-material/Instagram';
+import FacebookIcon from '@mui/icons-material/Facebook';
+import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import GitHubIcon from '@mui/icons-material/GitHub';
 import { TokenState } from '../../../store/tokens/tokensReducer';
 import './Footer.css';
 
+const redes = [
+    { href: 'https://www.instagram.com/fabyolacampos/', label: 'Instagram', icon: <InstagramIcon /> },
+    { href: 'https://www.linkedin.com/in/fabyola-campos/', label: 'LinkedIn', icon: <LinkedInIcon /> },
+    { href: 'https://github.com/fabyolafc', label: 'GitHub', icon: <GitHubIcon /> },
+    { href: 'https://m.facebook.com/fabyola.campos.54', label: 'Facebook', icon: <FacebookIcon /> },
+];
+
 function Footer() {
+    const token = useSelector<TokenState, TokenState['tokens']>((state) => state.tokens);
 
-    const token = useSelector<TokenState, TokenState["tokens"]>(
-        (state) => state.tokens
-    );
+    if (token === '') return null;
 
-    var footerComponent;
-
-    if (token != "") {
-        footerComponent = <Grid container direction="row" justifyContent="center" alignItems="center">
-        <Grid alignItems="center" item xs={12}>
-            <Box className='box1'>
-                <Box paddingTop={1} display="flex" alignItems="center" justifyContent="center">
-                    <Typography variant="h5" align="center" gutterBottom className='textos'>Siga-me nas redes sociais </Typography>
-                </Box>
-                <Box display="flex" alignItems="center" justifyContent="center">
-                    <a href="https://m.facebook.com/fabyola.campos.54" target="_blank">
-                        <FacebookIcon className='redes' />
-                    </a>
-                    <a href="https://www.instagram.com/fabyolacampos/" target="_blank">
-                        <InstagramIcon className='redes' />
-                    </a>
-                    <a href="https://www.linkedin.com/in/fabyola-campos/" target="_blank">
-                        <LinkedInIcon className='redes' />
-                    </a>
-                </Box>
-            </Box>
-            <Box className='box2'>
-                <Box paddingTop={1}>
-                    <Typography variant="subtitle2" align="center" gutterBottom className='textos' >© 2022 Copyright:</Typography>
-                </Box>
-                <Box>
-                    <a className='text-decorator-none' target="_blank" href="https://github.com/fabyolafc">
-                        <Typography variant="subtitle2" gutterBottom className='textos' align="center">Fabyola Campos</Typography>
-                    </a>
-                </Box>
-            </Box>
-        </Grid>
-    </Grid>
-    }
-    
     return (
-        <>
-            {footerComponent}
-        </>
-    )
+        <footer className="footer">
+            <div className="container footer-inner">
+                <div className="footer-quote">
+                    <p className="hand">“Um leitor vive mil vidas antes de morrer.”</p>
+                    <span>— George R. R. Martin</span>
+                </div>
+
+                <div className="footer-social">
+                    <span className="footer-label">Vamos conversar?</span>
+                    <div className="footer-icons">
+                        {redes.map((r) => (
+                            <a key={r.label} href={r.href} target="_blank" rel="noreferrer" aria-label={r.label}>
+                                {r.icon}
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <div className="footer-bottom">
+                © {new Date().getFullYear()} · Feito com café e páginas viradas por{' '}
+                <a href="https://github.com/fabyolafc" target="_blank" rel="noreferrer">Fabyola Campos</a>
+            </div>
+        </footer>
+    );
 }
 
 export default Footer;

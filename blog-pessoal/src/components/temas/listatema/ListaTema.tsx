@@ -1,92 +1,80 @@
-import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { Card, CardActions, CardContent, Button, Typography } from '@material-ui/core';
-import { Box } from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import Tema from '../../../models/Tema';
-import './ListaTema.css';
-import { useNavigate } from 'react-router-dom';
 import { busca } from '../../../services/Service';
-import { useSelector } from 'react-redux';
-import { TokenState } from '../../../store/tokens/tokensReducer';
-import { toast } from 'react-toastify';
+import { useAuth } from '../../../hooks/useAuth';
+import './ListaTema.css';
+
+const cores = ['sticky-yellow', 'sticky-pink', 'sticky-green', 'sticky-blue'];
 
 function ListaTema() {
-  const [temas, setTemas] = useState<Tema[]>([])
-  let navigate = useNavigate();
-  const token = useSelector<TokenState, TokenState["tokens"]>(
-    (state) => state.tokens
-  );
+  const { token, header } = useAuth();
+  const [temas, setTemas] = useState<Tema[]>([]);
+  const [carregando, setCarregando] = useState(true);
 
   useEffect(() => {
-    if (token == '') {
-      toast.error('Você precisa estar logado', {
-        position: "top-right",
-        autoClose: 2000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: false,
-        draggable: false,
-        theme: "colored",
-        progress: undefined,
-      });
-      navigate("/login")
-    }
-  }, [token])
-
-
-  async function getTema() {
-    await busca("/temas", setTemas, {
-      headers: {
-        'Authorization': token
-      }
-    })
-  }
-
-
-  useEffect(() => {
-    getTema()
-  }, [temas.length])
+    if (token === '') return;
+    setCarregando(true);
+    busca('/temas', setTemas, header)
+      .catch(() => setTemas([]))
+      .finally(() => setCarregando(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   return (
-    <>
-      {
-        temas.map(tema => (
-          <Box m={2} >
-            <Card variant="outlined">
-              <CardContent>
-                <Typography color="textSecondary" gutterBottom>
-                  Tema
-                </Typography>
-                <Typography variant="h5" component="h2">
-                  {tema.descricao}
-                </Typography>
-              </CardContent>
-              <CardActions>
-                <Box display="flex" justifyContent="center" mb={1.5} >
+    <section className="page">
+      <div className="container">
+        <div className="page-header">
+          <div>
+            <span className="eyebrow">o mural de assuntos</span>
+            <h1>Temas</h1>
+          </div>
+          <Link to="/formularioTema" className="btn btn-primary">
+            <AddIcon /> Novo tema
+          </Link>
+        </div>
 
-                  <Link to={`/formularioTema/${tema.id}`} className="text-decorator-none">
-                    <Box mx={1}>
-                      <Button variant="contained" className="marginLeft button" size='small' color="primary" >
-                        atualizar
-                      </Button>
-                    </Box>
+        {carregando ? (
+          <div className="empty">
+            <span className="hand loading-dots">Organizando o mural</span>
+          </div>
+        ) : temas.length === 0 ? (
+          <div className="empty">
+            <span className="hand">O mural está vazio…</span>
+            <p>Crie um tema para organizar as suas postagens.</p>
+            <Link to="/formularioTema" className="btn btn-primary">
+              <AddIcon /> Criar tema
+            </Link>
+          </div>
+        ) : (
+          <div className="sticky-board">
+            {temas.map((tema, i) => (
+              <article
+                key={tema.id}
+                className={`sticky ${cores[tema.id % cores.length]}`}
+                style={{ ['--tilt' as any]: `${[-2, 1.5, -1, 2][i % 4]}deg` }}
+              >
+                <span className="pin" aria-hidden="true" />
+                <span className="sticky-label">tema</span>
+                <h2 className="sticky-title">{tema.descricao}</h2>
+                <div className="sticky-actions">
+                  <Link to={`/formularioTema/${tema.id}`} className="icon-btn" aria-label="Editar tema" title="Editar">
+                    <EditIcon />
                   </Link>
-                  <Link to={`/deletarTema/${tema.id}`} className="text-decorator-none">
-                    <Box mx={1}>
-                      <Button className='button' variant="contained" size='small' color="secondary">
-                        deletar
-                      </Button>
-                    </Box>
+                  <Link to={`/deletarTema/${tema.id}`} className="icon-btn icon-btn-danger" aria-label="Apagar tema" title="Apagar">
+                    <DeleteOutlineIcon />
                   </Link>
-                </Box>
-              </CardActions>
-            </Card>
-          </Box>
-        ))
-      }
-    </>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
-
 
 export default ListaTema;

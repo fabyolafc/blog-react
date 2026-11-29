@@ -1,0 +1,230 @@
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 36px 28px;
+  padding-top: 14px;
+}
+
+.post-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--card);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+  background-position: 0 70px;
+  border-radius: 4px 4px 12px 12px;
+  box-shadow: var(--shadow-sm);
+  padding: 26px 22px 18px;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.post-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+/* canto dobrado */
+.post-card::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  background: linear-gradient(135deg, var(--paper-3) 50%, var(--paper) 50%);
+  border-top-left-radius: 6px;
+  box-shadow: -2px -2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.post-card .tape {
+  width: 90px;
+  height: 26px;
+  top: -12px;
+}
+
+.post-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.post-tag {
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  line-height: 1;
+  padding: 5px 10px 4px;
+  border-radius: 3px;
+  color: var(--ink);
+  transform: rotate(-2deg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.sticky-yellow { background: var(--sticky-yellow); }
+.sticky-pink { background: var(--sticky-pink); }
+.sticky-green { background: var(--sticky-green); }
+.sticky-blue { background: var(--sticky-blue); }
+
+.post-date {
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+
+.post-title {
+  font-size: 1.35rem;
+  margin: 0 0 6px;
+  word-break: break-word;
+}
+
+.post-text {
+  flex: 1;
+  margin: 0 0 18px;
+  color: var(--ink-soft);
+  line-height: 32px;
+  white-space: pre-line;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--paper-3);
+  background: var(--card);
+  margin: 0 -22px -18px;
+  padding: 14px 22px 16px;
+  border-radius: 0 0 12px 12px;
+}
+
+.post-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.post-author strong {
+  display: block;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.post-author span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-faint);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--paper-2);
+}
+
+.avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--wine);
+  color: #fff;
+  font-weight: 800;
+}
+
+.post-actions {
+  display: flex;
+  gap: 6px;
+  margin-right: 14px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-2);
+  color: var(--ink-soft);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn svg {
+  font-size: 1.15rem;
+}
+
+.icon-btn:hover {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+.icon-btn-danger:hover {
+  background: var(--wine-soft);
+  color: var(--wine);
+}
+
+/* filtros por tema */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.chip {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--paper-3);
+  background: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chip:hover {
+  border-color: var(--wine);
+  color: var(--wine);
+}
+
+.chip.active {
+  background: var(--wine);
+  border-color: var(--wine);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .post-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .post-card {
+    transform: none;
+  }
+}

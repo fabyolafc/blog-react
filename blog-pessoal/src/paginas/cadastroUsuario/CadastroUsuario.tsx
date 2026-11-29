@@ -1,140 +1,103 @@
-import React, { useState, useEffect, ChangeEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import User from '../../models/User';
 import { cadastroUsuario } from '../../services/Service';
-import { Grid, Typography, Button, TextField } from '@material-ui/core';
-import { Box } from '@mui/material';
-import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import './CadastroUsuario.css';
+import { notify } from '../../utils/notify';
+import AuthCover from '../login/AuthCover';
+import '../login/Login.css';
+
+const vazio: User = { id: 0, nome: '', usuario: '', foto: '', senha: '' };
 
 function CadastroUsuario() {
-
-    let navigate = useNavigate();
-    const [confirmarSenha, setConfirmarSenha] = useState<String>("")
-    const [user, setUser] = useState<User>(
-        {
-            id: 0,
-            nome: '',
-            usuario: '',
-            foto: '',
-            senha: ''
-        })
-
-    const [userResult, setUserResult] = useState<User>(
-        {
-            id: 0,
-            nome: '',
-            usuario: '',
-            foto: '',
-            senha: ''
-        })
+    const navigate = useNavigate();
+    const [carregando, setCarregando] = useState(false);
+    const [confirmarSenha, setConfirmarSenha] = useState('');
+    const [user, setUser] = useState<User>(vazio);
+    const [userResult, setUserResult] = useState<User>(vazio);
 
     useEffect(() => {
-        if (userResult.id != 0) {
-            navigate("/login")
+        if (userResult.id !== 0) {
+            navigate('/login');
         }
-    }, [userResult])
-
-
-    function confirmarSenhaHandle(e: ChangeEvent<HTMLInputElement>) {
-        setConfirmarSenha(e.target.value)
-    }
-
+    }, [userResult, navigate]);
 
     function updatedModel(e: ChangeEvent<HTMLInputElement>) {
-
-        setUser({
-            ...user,
-            [e.target.name]: e.target.value
-        })
-
+        setUser({ ...user, [e.target.name]: e.target.value });
     }
-    async function onSubmit(e: ChangeEvent<HTMLFormElement>) {
-        e.preventDefault()
 
-        // Estrutura Condicional que verifica se as senhas batem e se a Senha tem mais de 8 caracteres
-        if (confirmarSenha === user.senha && user.senha.length >= 8) {
+    async function onSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
 
-            //Tenta executar o cadastro
-            try {
-                await cadastroUsuario(`/usuarios/cadastrar`, user, setUserResult)
-                toast.success('Usuario cadastrado com sucesso', {
-                    position: "top-right",
-                    autoClose: 2000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: false,
-                    draggable: false,
-                    theme: "colored",
-                    progress: undefined,
-                    });
+        if (user.senha.length < 8) {
+            notify.error('A senha precisa ter no mínimo 8 caracteres.');
+            return;
+        }
+        if (confirmarSenha !== user.senha) {
+            notify.error('As senhas não conferem.');
+            setConfirmarSenha('');
+            return;
+        }
 
-                //Se houver erro, pegue o Erro e retorna uma msg
-            } catch (error) {
-
-                //Pode modificar a msg de acordo com o erro 
-                toast.error('Usuário já existente', {
-                    position: "top-right",
-                    autoClose: 2000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: false,
-                    draggable: false,
-                    theme: "colored",
-                    progress: undefined,
-                    });
-            }
-
-        } else {
-            toast.error('Insira no miníno 8 caracteres na senha.', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-                });
-
-            setUser({ ...user, senha: "" }) // Reinicia o campo de Senha
-            setConfirmarSenha("")           // Reinicia o campo de Confirmar Senha
+        setCarregando(true);
+        try {
+            await cadastroUsuario('/usuarios/cadastrar', user, setUserResult);
+            notify.success('Cadastro feito! Agora é só entrar.');
+        } catch (error) {
+            notify.error('Não foi possível cadastrar. Esse e-mail já pode estar em uso.');
+        } finally {
+            setCarregando(false);
         }
     }
 
-    /*
-        = : atribuição (valor = 9)
-        == : op. aritmetico (valor == 9.0)
-        === : op. idêntico (valor === 9.0)
-    */
     return (
-        <Grid container direction='row' justifyContent='center' alignItems='center' className='back-cadastro'>
-            <Grid item sm={6} xs={12} className='imagem2'></Grid>
-            <Grid item sm={6} xs={12} alignItems='center'>
-                <Box paddingX={10}>
+        <div className="auth">
+            <AuthCover />
+
+            <section className="auth-form-side">
+                <div className="auth-card notebook spiral">
+                    <span className="eyebrow">primeira página</span>
+                    <h1>Crie a sua conta</h1>
+                    <p className="auth-sub">Leva menos de um minuto, prometo.</p>
+
                     <form onSubmit={onSubmit}>
-                        <Typography variant='h3' gutterBottom color='textPrimary' component='h3' align='center' className='textos2'>Cadastrar</Typography>
-                        <TextField value={user.nome} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='nome' label='Nome' variant='outlined' name='nome' margin='normal' fullWidth />
-                        <TextField value={user.usuario} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='usuario' label='Usuário' variant='outlined' placeholder='Insira o seu E-mail' name='usuario' margin='normal' fullWidth />
-                        <TextField value={user.foto} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='foto' label='Foto' variant='outlined' placeholder='Insira o link da foto' name='foto' margin='normal' fullWidth/>
-                        <TextField value={user.senha} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='senha' label='Senha' variant='outlined' name='senha' margin='normal' type='password' fullWidth />
-                        <TextField value={confirmarSenha} onChange={(e: ChangeEvent<HTMLInputElement>) => confirmarSenhaHandle(e)} id='confirmarSenha' label='Confirmar senha' variant='outlined' name='confirmarSenha' margin='normal' type='password' fullWidth />
-                        <Box marginTop={2} textAlign='center'>
-                            <Link to='/login' className='text-decorator-none'>
-                                <Button variant='contained' color='secondary' className='btnCancelar'>
-                                    Cancelar
-                                </Button>
-                            </Link>
-                            <Button className='button' type='submit' variant='contained' color='primary'>
-                                Cadastrar
-                            </Button>
-                        </Box>
+                        <div className="field">
+                            <label htmlFor="nome">Nome</label>
+                            <input id="nome" name="nome" placeholder="Como quer ser chamado(a)?" value={user.nome} onChange={updatedModel} required />
+                        </div>
+                        <div className="field">
+                            <label htmlFor="usuario">E-mail</label>
+                            <input id="usuario" name="usuario" type="email" placeholder="voce@email.com" autoComplete="email" value={user.usuario} onChange={updatedModel} required />
+                        </div>
+                        <div className="field">
+                            <label htmlFor="foto">Foto (link)</label>
+                            <input id="foto" name="foto" type="url" placeholder="https://... (opcional)" value={user.foto} onChange={updatedModel} />
+                        </div>
+                        <div className="field-row">
+                            <div className="field">
+                                <label htmlFor="senha">Senha</label>
+                                <input id="senha" name="senha" type="password" placeholder="mín. 8 caracteres" autoComplete="new-password" value={user.senha} onChange={updatedModel} required />
+                            </div>
+                            <div className="field">
+                                <label htmlFor="confirmarSenha">Confirmar senha</label>
+                                <input id="confirmarSenha" name="confirmarSenha" type="password" placeholder="repita a senha" autoComplete="new-password" value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} required />
+                            </div>
+                        </div>
+
+                        <div className="form-actions">
+                            <Link to="/login" className="btn btn-ghost">Cancelar</Link>
+                            <button className="btn btn-primary" type="submit" disabled={carregando}>
+                                {carregando ? <span className="loading-dots">Cadastrando</span> : 'Cadastrar'}
+                            </button>
+                        </div>
                     </form>
-                </Box>
-            </Grid>
-        </Grid>
-    )
+
+                    <p className="auth-switch">
+                        Já tem uma conta? <Link to="/login">Entrar</Link>
+                    </p>
+                </div>
+            </section>
+        </div>
+    );
 }
 
 export default CadastroUsuario;

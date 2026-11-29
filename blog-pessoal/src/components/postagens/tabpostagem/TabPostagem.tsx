@@ -1,51 +1,73 @@
-import React, {useState} from 'react';
-import { AppBar, Grid, Tab, Tabs, Typography } from '@material-ui/core';
-import { Box } from '@mui/material';
-import { TabContext, TabPanel } from '@material-ui/lab';
+import React, { useState } from 'react';
 import ListaPostagem from '../listapostagem/ListaPostagem';
+import { FOTO_AUTORA } from '../../../utils/notify';
 import './TabPostagem.css';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
 
+const abas = [
+  { id: 'posts', label: 'Últimas postagens' },
+  { id: 'sobre', label: 'Sobre mim' },
+];
+
+const gostos = ['📚 Livros', '☕ Café', '💻 Tecnologia', '✍️ Escrever', '🌿 Plantas'];
 
 function TabPostagem() {
-    const [value, setValue] = useState('1')
-    function handleChange(event: React.ChangeEvent<{}>, newValue: string){
-        setValue(newValue);
-    }
+  const [aba, setAba] = useState('posts');
+
   return (
-    <>
-      <TabContext value={value} >
-        <AppBar position="static" className='corDeFundo'>
-          <Tabs centered indicatorColor="secondary" onChange={handleChange}>
-            <Tab label="Todas as postagens" value="1" className="titulo"/>
-            <Tab label="Sobre mim" value="2" className="titulo"/>
-          </Tabs>
-        </AppBar>
-        <TabPanel value="1" >
-          <Box display="flex" flexWrap="wrap" justifyContent="center">
-            <ListaPostagem />
-          </Box>
-        </TabPanel>
-        <TabPanel value="2" >
-          <Typography variant="h5" gutterBottom color="textPrimary" component="h5" align="center" className="titulo">Sobre mim</Typography>
-          
-          <Grid className='centralizar'>
-            <Box className='image'></Box>
+    <section className="tabs-section">
+      <div className="notebook-tabs" role="tablist">
+        {abas.map((a) => (
+          <button
+            key={a.id}
+            role="tab"
+            aria-selected={aba === a.id}
+            className={`notebook-tab ${aba === a.id ? 'active' : ''}`}
+            onClick={() => setAba(a.id)}
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
 
-            <Typography variant="body1" gutterBottom color="textPrimary" align="justify">
-              Olá, meu nome é Fabyola Campos sou uma Desenvolvedora Java FullStack, que vive no estado de Minas Gerais, Brasil.<br></br>
-              Meu espírito aventureiro me levou a fazer parte da primeira turma de guarda mirim da minha cidade, o que me proporcionou a experiência de ter o meu primeiro emprego de jovem aprendiz como auxiliar de recepção.<br></br>
-              A minha paixão pela tecnologia veio através do curso do #OTechTaOn, onde aprendi Front-end aplicando no desenvolvimento de uma landing page. Gosto de novas experiências e de novos desafios, conhecimento é a minha chave para o sucesso!<br></br><br></br>
-              Em 2022, foi uma ano de muitas conquistas!<br></br>
-              <StarBorderIcon/>Fui aprovada para estudar Análise e Desenvolvimento de Sistemas no Instituto Federal do Norte de Minas Gerais,  Campus Araçuai.<br></br>
-              <StarBorderIcon/>Tive a oportunidade de fazer parte da Generation em um bootcamp, desenvolvendo habilidades técnicas e aperfeiçoando minhas habilidades comportamentais como comunicação e trabalho em equipe, colocando tudo em prática nos trabalhos em grupos e no projeto integrador que foi a construção da rede social Sustenta+ atrelada a ODS 11 da ONU.<br></br>
-              E para encerrar, deixo a frase que me define: "Conhecimento é o segredo de um futuro brilhante. Lembre-se disso quando pensar em desistir".
-            </Typography>
-          </Grid>
+      <div className="tab-panel" role="tabpanel">
+        {aba === 'posts' ? (
+          <ListaPostagem embedded />
+        ) : (
+          <div className="about">
+            <div className="about-photo">
+              <div className="polaroid about-polaroid">
+                <span className="tape" aria-hidden="true" />
+                <img src={FOTO_AUTORA} alt="Fabyola Campos" />
+                <span className="polaroid-caption">Fabyola ♡</span>
+              </div>
+            </div>
 
-        </TabPanel>
-      </TabContext>
-    </>
+            <div className="about-text notebook">
+              <span className="eyebrow">querido diário,</span>
+              <h2>
+                Olá, me chamo <span className="highlight">Fabyola</span>!
+              </h2>
+              <p>
+                Sou dedicada e esforçada, sempre em busca de crescimento. Apaixonada por tecnologia, busco
+                constantemente evoluir e me aprimorar. Tenho um apreço especial por novas experiências e encaro
+                cada desafio como uma oportunidade de aprendizado.
+              </p>
+              <p>
+                Acredito que o conhecimento é a chave para o sucesso — e boa parte dele mora nas páginas de um
+                bom livro. Estou pronta para os desafios que a tecnologia e a vida me reservam, sempre em busca
+                de superar expectativas e alcançar novos patamares.
+              </p>
+              <ul className="about-likes">
+                {gostos.map((g) => (
+                  <li key={g}>{g}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
+
 export default TabPostagem;

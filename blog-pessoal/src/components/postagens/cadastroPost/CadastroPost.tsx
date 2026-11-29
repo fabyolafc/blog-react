@@ -1,43 +1,24 @@
-import React, { ChangeEvent, useEffect, useState } from 'react'
-import { Container, Typography, TextField, Button, Select, InputLabel, MenuItem, FormControl, FormHelperText } from "@material-ui/core"
-import './CadastroPost.css';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Tema from '../../../models/Tema';
 import Postagem from '../../../models/Postagem';
-import { busca, buscaId, post, put} from '../../../services/Service';
-import { useSelector } from 'react-redux';
-import { TokenState } from '../../../store/tokens/tokensReducer';
-import User from '../../../models/User';
-import { toast } from 'react-toastify';
+import { busca, buscaId, post, put } from '../../../services/Service';
+import { useAuth } from '../../../hooks/useAuth';
+import { notify } from '../../../utils/notify';
+import './CadastroPost.css';
 
-function CadastroPost() {
-    let navigate = useNavigate();
+interface CadastroPostProps {
+    /** quando usado dentro do modal: fecha o modal ao terminar */
+    onDone?: () => void;
+}
+
+function CadastroPost({ onDone }: CadastroPostProps) {
+    const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
-    const [temas, setTemas] = useState<Tema[]>([])
-    const token = useSelector<TokenState, TokenState["tokens"]>(
-        (state) => state.tokens
-    );
-
-    useEffect(() => {
-        if (token == "") {
-            toast.error('Você precisa estar logado', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-            });
-            navigate('/login')
-        }
-    }, [token])
-
-    const [tema, setTema] = useState<Tema>({
-        id: 0,
-        descricao: ''
-    })
+    const { token, userId, header } = useAuth(!onDone);
+    const [temas, setTemas] = useState<Tema[]>([]);
+    const [salvando, setSalvando] = useState(false);
+    const editando = id !== undefined && !onDone;
 
     const [postagem, setPostagem] = useState<Postagem>({
         id: 0,
@@ -45,138 +26,129 @@ function CadastroPost() {
         texto: '',
         data: '',
         tema: null,
-        usuario: null
-    })
-
-    const userId = useSelector<TokenState, TokenState['id']>(
-        (state) => state.id
-    )
-
-    const [usuario, setUsuario] = useState<User>({
-        id: +userId,
-        nome: '',
-        usuario: '',
-        senha: '',
-        foto: ''
-    })
+        usuario: null,
+    });
 
     useEffect(() => {
-        setPostagem({
-            ...postagem,
-            tema: tema,
-            usuario: usuario
-        })
-    }, [tema])
-
-    useEffect(() => {
-        getTemas()
-        if (id !== undefined) {
-            findByIdPostagem(id)
+        if (token === '') return;
+        busca('/temas', setTemas, header).catch(() => setTemas([]));
+        if (editando) {
+            buscaId(`/postagens/${id}`, setPostagem, header).catch(() =>
+                notify.error('Não foi possível carregar a postagem.')
+            );
         }
-    }, [id])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [id, token]);
 
-    async function getTemas() {
-        await busca("/temas", setTemas, {
-            headers: {
-                'Authorization': token
-            }
-        })
+    function updated(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+        setPostagem({ ...postagem, [e.target.name]: e.target.value });
     }
 
-    async function findByIdPostagem(id: string) {
-        await buscaId(`postagens/${id}`, setPostagem, {
-            headers: {
-                'Authorization': token
-            }
-        })
+    function selecionarTema(e: ChangeEvent<HTMLSelectElement>) {
+        const tema = temas.find((t) => t.id === Number(e.target.value)) || null;
+        setPostagem({ ...postagem, tema });
     }
 
-    function updatedPostagem(e: ChangeEvent<HTMLInputElement>) {
+    async function onSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
 
-        setPostagem({
-            ...postagem,
-            [e.target.name]: e.target.value,
-            tema: tema
-        })
-
-    }
-
-    async function onSubmit(e: ChangeEvent<HTMLFormElement>) {
-        e.preventDefault()
-
-
-        if (id !== undefined) {
-            put(`/postagens`, postagem, setPostagem, {
-                headers: {
-                    'Authorization': token
-                }
-            })
-            toast.success('Postagem atualizada com sucesso', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-            });
-        } else {
-            post(`/postagens`, postagem, setPostagem, {
-                headers: {
-                    'Authorization': token
-                }
-            })
-            toast.success('Postagem cadastrada com sucesso', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: false,
-                draggable: false,
-                theme: "colored",
-                progress: undefined,
-            });
+        if (postagem.titulo.trim().length < 5) {
+            notify.warn('O título precisa ter pelo menos 5 caracteres.');
+            return;
         }
-        back()
+        if (postagem.texto.trim().length < 10) {
+            notify.warn('O texto precisa ter pelo menos 10 caracteres.');
+            return;
+        }
+        if (!postagem.tema) {
+            notify.warn('Escolha um tema para a postagem.');
+            return;
+        }
 
+        const dados: Postagem = {
+            ...postagem,
+            usuario: { id: +userId, nome: '', usuario: '', senha: '', foto: '' },
+        };
+
+        setSalvando(true);
+        try {
+            if (editando) {
+                await put('/postagens', dados, setPostagem, header);
+                notify.success('Postagem atualizada!');
+            } else {
+                await post('/postagens', dados, setPostagem, header);
+                notify.success('Nova página escrita com sucesso!');
+            }
+            if (onDone) onDone();
+            navigate('/posts');
+        } catch (error) {
+            notify.error('Não foi possível salvar a postagem.');
+        } finally {
+            setSalvando(false);
+        }
     }
 
-    function back() {
-        navigate('/posts')
-    }
+    const formulario = (
+        <form onSubmit={onSubmit} className="post-form">
+            <span className="eyebrow">{editando ? 'reescrevendo uma página' : 'página em branco'}</span>
+            <h2 className="post-form-title">{editando ? 'Editar postagem' : 'Nova postagem'}</h2>
 
+            <div className="field">
+                <label htmlFor="titulo">Título</label>
+                <input id="titulo" name="titulo" placeholder="Dê um nome à sua ideia" value={postagem.titulo} onChange={updated} />
+                <span className="hint">Mínimo de 5 caracteres</span>
+            </div>
+
+            <div className="field">
+                <label htmlFor="texto">Texto</label>
+                <textarea id="texto" name="texto" placeholder="Escreva aqui o que está pensando..." value={postagem.texto} onChange={updated} />
+                <span className="hint">Mínimo de 10 caracteres</span>
+            </div>
+
+            <div className="field">
+                <label htmlFor="tema">Tema</label>
+                <select id="tema" value={postagem.tema?.id ?? ''} onChange={selecionarTema}>
+                    <option value="" disabled>
+                        {temas.length ? 'Escolha um tema' : 'Nenhum tema cadastrado'}
+                    </option>
+                    {temas.map((t) => (
+                        <option key={t.id} value={t.id}>
+                            {t.descricao}
+                        </option>
+                    ))}
+                </select>
+                {temas.length === 0 && (
+                    <span className="hint">
+                        Crie um tema primeiro em <Link to="/formularioTema" onClick={onDone}>Novo tema</Link>.
+                    </span>
+                )}
+            </div>
+
+            <div className="form-actions">
+                {onDone ? (
+                    <button type="button" className="btn btn-ghost" onClick={onDone}>Cancelar</button>
+                ) : (
+                    <Link to="/posts" className="btn btn-ghost">Cancelar</Link>
+                )}
+                <button type="submit" className="btn btn-primary" disabled={salvando}>
+                    {salvando ? <span className="loading-dots">Salvando</span> : editando ? 'Salvar alterações' : 'Publicar'}
+                </button>
+            </div>
+        </form>
+    );
+
+    if (onDone) return formulario;
 
     return (
-        <Container maxWidth="sm" className="topo">
-            <form onSubmit={onSubmit} >
-                <Typography variant="h3" color="textSecondary" component="h1" align="center" >Formulário de cadastro postagem</Typography>
-                <TextField value={postagem.titulo} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedPostagem(e)} id="titulo" label="titulo" variant="outlined" name="titulo" margin="normal" fullWidth />
-                <TextField value={postagem.texto} onChange={(e: ChangeEvent<HTMLInputElement>) => updatedPostagem(e)} id="texto" label="texto" name="texto" variant="outlined" margin="normal" fullWidth />
-
-                <FormControl fullWidth variant='filled'>
-                    <InputLabel id="demo-simple-select-helper-label">Tema </InputLabel>
-                    <Select
-                        labelId="demo-simple-select-helper-label"
-                        id="demo-simple-select-helper"
-                        onChange={(e) => buscaId(`/temas/${e.target.value}`, setTema, {
-                            headers: {
-                                'Authorization': token
-                            }
-                        })}>
-                        {
-                            temas.map(tema => (
-                                <MenuItem value={tema.id}>{tema.descricao}</MenuItem>
-                            ))
-                        }
-                    </Select>
-                    <FormHelperText>Escolha um tema para a postagem</FormHelperText>
-                    <Button type="submit" variant="contained" color="primary" className='button'>
-                        Finalizar
-                    </Button>
-                </FormControl>
-            </form>
-        </Container>
-    )
+        <section className="page">
+            <div className="container form-page">
+                <div className="notebook spiral">
+                    <span className="tape" aria-hidden="true" />
+                    {formulario}
+                </div>
+            </div>
+        </section>
+    );
 }
-export default CadastroPost
+
+export default CadastroPost;

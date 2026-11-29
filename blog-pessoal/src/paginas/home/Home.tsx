@@ -1,61 +1,71 @@
-import React, { useEffect } from 'react';
-import {Typography, Grid, Button} from '@material-ui/core';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
 import TabPostagem from '../../components/postagens/tabpostagem/TabPostagem';
 import ModalPostagem from '../../components/postagens/modalPostagem/ModalPostagem';
-import {Box} from '@mui/material';
-import { useNavigate } from 'react-router';
-import { useSelector } from 'react-redux';
-import { TokenState } from '../../store/tokens/tokensReducer';
-import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { useAuth } from '../../hooks/useAuth';
+import { FOTO_AUTORA } from '../../utils/notify';
 import './Home.css';
 
+function saudacao() {
+    const h = new Date().getHours();
+    if (h < 12) return 'bom dia';
+    if (h < 18) return 'boa tarde';
+    return 'boa noite';
+}
+
 function Home() {
-    let navigate = useNavigate();
-    const token = useSelector<TokenState, TokenState["tokens"]>(
-        (state) => state.tokens
-      );
-    
-    useEffect(() => {
-      if (token == "") {
-        toast.error('Você precisa estar logado', {
-            position: "top-right",
-            autoClose: 2000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-            theme: "colored",
-            progress: undefined,
-        });
-          navigate("/login")
-  
-      }
-  }, [token])
+    useAuth();
+
     return (
         <>
-            <Grid container direction="row" justifyContent="center" alignItems="center">
-                <Grid item alignItems="center" sm={6} xs={12} className='back-home'>
-                    <Box paddingX={20} >
-                        <Typography variant="h3" gutterBottom color="textPrimary" component="h3" align="center" className='titulo2'>Seja bem vindo(a)!</Typography>
-                        <Typography variant="h5" gutterBottom color="textPrimary" component="h5" align="center" className='titulo2'>expresse aqui os seus pensamentos e opiniões!</Typography>
-                    </Box>
-                    <Box display="flex" justifyContent="center">
-                        <Box marginRight={1}>
+            <section className="hero">
+                <div className="container hero-inner">
+                    <div className="hero-text">
+                        <span className="hand hero-hello">Olá, {saudacao()}! ✿</span>
+                        <h1>
+                            Um caderno aberto para <span className="highlight">ideias</span>,{' '}
+                            <span className="highlight">leituras</span> e pensamentos.
+                        </h1>
+                        <p>
+                            Pegue um café, escolha uma página e fique à vontade. Aqui você pode ler, escrever e
+                            compartilhar o que anda passando pela sua cabeça.
+                        </p>
+                        <div className="hero-actions">
                             <ModalPostagem />
-                        </Box>
-                        <Link to="/posts" className="text-decorator-none">
-                        <Button variant="outlined" className='botao'>Ver Postagens</Button>
-                        </Link>
-                    </Box>
-                </Grid>
-                <Grid item alignItems="center" sm={6} xs={12} className='back-home2'>
-                    <img src="https://i.imgur.com/gQhrVbc.png" alt="imagem da home" width="410px" height="410px" />
-                </Grid>
-                <Grid xs={12} className='postagens'>
-                    <TabPostagem />
-                </Grid>
-            </Grid>
+                            <Link to="/posts" className="btn btn-outline">
+                                <MenuBookIcon /> Ver postagens
+                            </Link>
+                        </div>
+                    </div>
+
+                    <div className="hero-art" aria-hidden="true">
+                        <div className="hero-book">
+                            <div className="hero-page hero-page-left">
+                                <span className="hand">capítulo 1</span>
+                                <span className="line" />
+                                <span className="line" />
+                                <span className="line short" />
+                                <span className="line" />
+                                <span className="line short" />
+                            </div>
+                            <div className="hero-page hero-page-right">
+                                <div className="polaroid hero-polaroid">
+                                    <span className="tape" />
+                                    <img src={FOTO_AUTORA} alt="" />
+                                </div>
+                            </div>
+                        </div>
+                        <div className="sticky-note">
+                            livros,<br />café &amp;<br />código ♡
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div className="container home-content">
+                <TabPostagem />
+            </div>
         </>
     );
 }

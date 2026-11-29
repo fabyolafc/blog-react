@@ -1,10 +1,88 @@
-.text-decorator-none{
-    text-decoration: none;
+.sticky-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 32px 24px;
+  padding: 24px;
+  background: #d9c3a0;
+  background-image:
+    radial-gradient(rgba(90, 60, 30, 0.18) 1px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1.5px);
+  background-size: 9px 9px, 13px 13px;
+  background-position: 0 0, 4px 6px;
+  border: 10px solid #8a6a45;
+  border-radius: 14px;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.15), var(--shadow-md);
 }
 
-.button {
-    background: #6a7dfe; background: -webkit-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: -o-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: -moz-linear-gradient(to left, #21d4fd, #b721ff); 
-    background: linear-gradient(to left, #21d4fd, #b721ff);
+.sticky {
+  position: relative;
+  min-height: 170px;
+  padding: 26px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1), 0 14px 18px -12px rgba(0, 0, 0, 0.35);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.2s ease;
+}
+
+.sticky:hover {
+  transform: rotate(0deg) scale(1.03);
+  z-index: 1;
+}
+
+.pin {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d96c7a, var(--wine) 60%, var(--wine-dark));
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.3);
+}
+
+.sticky-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(43, 36, 32, 0.45);
+}
+
+.sticky-title {
+  flex: 1;
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 4px 0 12px;
+  word-break: break-word;
+}
+
+.sticky-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sticky .icon-btn {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 640px) {
+  .sticky-board {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 22px 16px;
+    padding: 16px;
+    border-width: 7px;
+  }
+
+  .sticky {
+    min-height: 140px;
+  }
+
+  .sticky-title {
+    font-size: 1.6rem;
+  }
 }

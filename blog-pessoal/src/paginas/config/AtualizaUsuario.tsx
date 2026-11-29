@@ -1,160 +1,98 @@
-import React, { ChangeEvent, useEffect, useState } from 'react'
-import { Box, Button, Grid, TextField, Typography } from '@mui/material';
-import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import { TokenState } from '../../store/tokens/tokensReducer';
+import React, { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { buscaId, put } from '../../services/Service';
-import { addToken } from '../../store/tokens/actions';
-import './Config.css'
+import { useAuth } from '../../hooks/useAuth';
+import { notify } from '../../utils/notify';
 import User from '../../models/User';
 
-function AtualizaUsuario() {
+interface AtualizaUsuarioProps {
+    onSaved?: (user: User) => void;
+    onCancel?: () => void;
+}
 
-    let navigate = useNavigate();
-
-    const [confirmarSenha, setConfirmarSenha] = useState<String>("")
-
-    const userId = useSelector<TokenState, TokenState['id']>(
-        (state) => state.id
-    )
-
-    const token = useSelector<TokenState, TokenState["tokens"]>(
-        (state) => state.tokens
-    );
-
-    const dispatch = useDispatch();
-
-    const [user, setUser] = useState<User>({
-        id: 0,
-        nome: '',
-        usuario: '',
-        senha: '',
-        foto: '',
-    });
+function AtualizaUsuario({ onSaved, onCancel }: AtualizaUsuarioProps) {
+    const { token, userId, header } = useAuth(false);
+    const [confirmarSenha, setConfirmarSenha] = useState('');
+    const [salvando, setSalvando] = useState(false);
+    const [user, setUser] = useState<User>({ id: 0, nome: '', usuario: '', senha: '', foto: '' });
 
     useEffect(() => {
-        if (token === "") {
-            toast.info('Você precisa estar logado.', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: 'colored',
-            });
-            navigate("/login")
-        }
-    }, [token])
-
-    useEffect(() => {
-        if (userId !== undefined) {
-            findById(userId)
-        }
-    }, [userId]);
-
-    async function findById(id: string) {
-        buscaId(`/usuarios/${id}`, setUser, {
-            headers: {
-                'Authorization': token
-            }
-        })
-    }
-
-    async function onSubmit(e: ChangeEvent<HTMLFormElement>) {
-        e.preventDefault()
-        user.postagem = null
-        if (confirmarSenha === user.senha) {
-            put(`/usuarios/atualizar`, user, setUser, {
-                headers: {
-                    'Authorization': token
-                }
-            })
-            toast.success('Usuário atualizado', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: 'colored',
-            });
-            navigate('/perfil')
-        } else {
-            toast.warn('As senhas devem ser as mesmas.', {
-                position: "top-right",
-                autoClose: 2000,
-                hideProgressBar: false,
-                closeOnClick: true,
-                pauseOnHover: true,
-                draggable: true,
-                progress: undefined,
-                theme: 'colored',
-            });
-        }
-    }
-
-    function confirmarSenhaHandle(e: ChangeEvent<HTMLInputElement>) {
-        setConfirmarSenha(e.target.value)
-    }
+        if (!userId || token === '') return;
+        buscaId(`/usuarios/${userId}`, (dados: User) => setUser({ ...dados, senha: '' }), header).catch(() =>
+            notify.error('Não foi possível carregar seus dados.')
+        );
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [userId, token]);
 
     function updatedModel(e: ChangeEvent<HTMLInputElement>) {
-        setUser({
-            ...user,
-            [e.target.name]: e.target.value
-        })
+        setUser({ ...user, [e.target.name]: e.target.value });
     }
 
-    function goLogout() {
-        dispatch(addToken(''));
-        toast.info('Usuário atualizado, por favor use suas credenciais atualizadas', {
-            position: "top-right",
-            autoClose: 2000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-            theme: "colored",
-            progress: undefined,
-        });
-        navigate('/login')
+    async function onSubmit(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        if (user.senha.length < 8) {
+            notify.warn('A senha precisa ter no mínimo 8 caracteres.');
+            return;
+        }
+        if (confirmarSenha !== user.senha) {
+            notify.warn('As senhas devem ser iguais.');
+            return;
+        }
+
+        setSalvando(true);
+        try {
+            const dados = { ...user, postagem: null };
+            let salvo: User = dados;
+            await put('/usuarios/atualizar', dados, (r: User) => (salvo = r), header);
+            notify.success('Perfil atualizado!');
+            setConfirmarSenha('');
+            setUser({ ...salvo, senha: '' });
+            if (onSaved) onSaved(salvo);
+        } catch (error) {
+            notify.error('Não foi possível atualizar o perfil.');
+        } finally {
+            setSalvando(false);
+        }
     }
 
     return (
-        <>
-            <Grid container direction='row' justifyContent='center' alignItems='center'>
+        <form onSubmit={onSubmit}>
+            <span className="eyebrow">atualizando a ficha</span>
+            <h2 className="post-form-title">Editar perfil</h2>
 
-                <Box paddingX={10} marginY={10} className='cardCadastro' id='formAtualizar'>
-                    <form onSubmit={onSubmit}>
-                        <Typography variant='h5' className='inputAtualiza' gutterBottom color='textPrimary' component='h5' align='center'>Editar Perfil</Typography>
+            <div className="field">
+                <label htmlFor="nome">Nome</label>
+                <input id="nome" name="nome" value={user.nome} onChange={updatedModel} required />
+            </div>
+            <div className="field">
+                <label htmlFor="email">E-mail</label>
+                <input id="email" value={user.usuario} disabled />
+                <span className="hint">O e-mail não pode ser alterado.</span>
+            </div>
+            <div className="field">
+                <label htmlFor="foto">Foto (link)</label>
+                <input id="foto" name="foto" type="url" placeholder="https://..." value={user.foto || ''} onChange={updatedModel} />
+            </div>
+            <div className="field-row">
+                <div className="field">
+                    <label htmlFor="senha">Nova senha</label>
+                    <input id="senha" name="senha" type="password" placeholder="mín. 8 caracteres" autoComplete="new-password" value={user.senha} onChange={updatedModel} required />
+                </div>
+                <div className="field">
+                    <label htmlFor="confirmarSenha">Confirmar senha</label>
+                    <input id="confirmarSenha" type="password" autoComplete="new-password" value={confirmarSenha} onChange={(e) => setConfirmarSenha(e.target.value)} required />
+                </div>
+            </div>
 
-                        <TextField value={user.nome} className='inputAtualiza' onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='nome' variant='outlined' placeholder='Insira o seu nome' name='nome' margin='normal' fullWidth />
-
-                        <TextField value={user.foto} className='inputAtualiza' onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='foto' placeholder='Insira o link da foto' variant='outlined' name='foto' margin='normal' fullWidth />
-
-                        <TextField value={user.senha} className='inputAtualiza' onChange={(e: ChangeEvent<HTMLInputElement>) => updatedModel(e)} id='senha' variant='outlined' placeholder='Insira a sua senha' name='senha' margin='normal' type='password' fullWidth />
-
-                        <TextField value={confirmarSenha} className='inputAtualiza' onChange={(e: ChangeEvent<HTMLInputElement>) => confirmarSenhaHandle(e)} id='confirmarSenha' placeholder='Confirmar senha' variant='outlined' name='confirmarSenha' margin='normal' type='password' fullWidth />
-
-                        <Box marginTop={2} textAlign='center'>
-                            <Link to="/perfil" className='text-decorator-none'>
-                                <Button variant='contained' color='secondary' className='btnEdit'>
-                                    Cancelar
-                                </Button>
-                            </Link>
-                            <Button type='submit' variant='contained' color='primary' className='btnEdit btnEdit2'>
-                                Atualizar
-                            </Button>
-                        </Box>
-                    </form>
-                </Box>
-
-            </Grid>
-        </>
-    )
+            <div className="form-actions">
+                {onCancel && (
+                    <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancelar</button>
+                )}
+                <button type="submit" className="btn btn-primary" disabled={salvando}>
+                    {salvando ? <span className="loading-dots">Salvando</span> : 'Salvar alterações'}
+                </button>
+            </div>
+        </form>
+    );
 }
 
 export default AtualizaUsuario;

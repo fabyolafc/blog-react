@@ -1,13 +1,423 @@
+/* =========================================================
+   Faby Blog — tema "caderno & livros"
+   ========================================================= */
+:root {
+  --paper: #fbf6ec;
+  --paper-2: #f3ead8;
+  --paper-3: #eadfc8;
+  --card: #fffdf8;
+  --ink: #2b2420;
+  --ink-soft: #6e625a;
+  --ink-faint: #a3968b;
+  --wine: #8c1c2c;
+  --wine-dark: #6a1220;
+  --wine-soft: #f5e1e1;
+  --sage: #6f8f6a;
+  --sage-soft: #e3ebdc;
+  --rule: #dbe4ee;
+  --margin-line: #e9a7a7;
+  --tape: rgba(222, 190, 140, 0.75);
+  --sticky-yellow: #fdf0b5;
+  --sticky-pink: #f9d9d6;
+  --sticky-green: #dcebd3;
+  --sticky-blue: #d8e6f3;
+
+  --font-title: 'Playfair Display', Georgia, serif;
+  --font-body: 'Nunito', 'Segoe UI', sans-serif;
+  --font-hand: 'Caveat', 'Comic Sans MS', cursive;
+
+  --radius: 14px;
+  --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.08), 0 2px 6px rgba(60, 40, 20, 0.06);
+  --shadow-md: 0 4px 10px rgba(60, 40, 20, 0.08), 0 12px 28px rgba(60, 40, 20, 0.10);
+  --line-h: 32px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* textura sutil de papel pontilhado */
+  background-image: radial-gradient(rgba(110, 98, 90, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+h1, h2, h3, h4 {
+  font-family: var(--font-title);
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+
+a {
+  color: var(--wine);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.text-decorator-none {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ---------- layout ---------- */
+.app-main {
+  min-height: calc(100vh - 64px);
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.page {
+  padding: 40px 0 72px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  margin: 0;
+}
+
+.hand {
+  font-family: var(--font-hand);
+  color: var(--wine);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.eyebrow {
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  color: var(--sage);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* sublinhado de marca-texto */
+.highlight {
+  background: linear-gradient(transparent 58%, rgba(140, 28, 44, 0.18) 58%);
+  padding: 0 4px;
+}
+
+/* ---------- botões ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(140, 28, 44, 0.35);
+  outline-offset: 2px;
+}
+
+.btn svg {
+  font-size: 1.15rem;
+}
+
+.btn-primary {
+  background: var(--wine);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--wine-dark);
+}
+
+.btn-primary:hover {
+  background: var(--wine-dark);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--wine);
+  border-color: var(--wine);
+}
+
+.btn-outline:hover {
+  background: var(--wine-soft);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.btn-ghost:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: #b23a3a;
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #922c2c;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- formulários ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.field label {
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  color: var(--ink-soft);
+  line-height: 1;
+}
+
+.field input,
+.field textarea,
+.field select {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1.5px solid var(--paper-3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.field textarea {
+  min-height: 160px;
+  resize: vertical;
+  line-height: var(--line-h);
+  background-color: #fff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--line-h) - 1px),
+    var(--rule) calc(var(--line-h) - 1px),
+    var(--rule) var(--line-h)
+  );
+  background-attachment: local;
+  padding-top: 4px;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--wine);
+  box-shadow: 0 0 0 4px rgba(140, 28, 44, 0.12);
+}
+
+.field .hint {
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+/* ---------- papel pautado (folha de caderno) ---------- */
+.notebook {
+  position: relative;
+  background-color: var(--card);
+  background-image:
+    linear-gradient(90deg, transparent 54px, var(--margin-line) 54px, var(--margin-line) 56px, transparent 56px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--line-h) - 1px),
+      var(--rule) calc(var(--line-h) - 1px),
+      var(--rule) var(--line-h)
+    );
+  border-radius: 6px 14px 14px 6px;
+  box-shadow: var(--shadow-md);
+  padding: 32px 28px 32px 76px;
+}
+
+/* furos da espiral */
+.notebook.spiral::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 14px;
+  width: 18px;
+  background-image: radial-gradient(circle at 9px 9px, var(--paper-3) 6px, rgba(0, 0, 0, 0.18) 7px, transparent 8px);
+  background-size: 18px 36px;
+  background-repeat: repeat-y;
+}
+
+/* fita adesiva */
+.tape {
+  position: absolute;
+  width: 110px;
+  height: 30px;
+  background: var(--tape);
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  z-index: 2;
+}
+
+/* polaroid  */
+.polaroid {
+  position: relative;
+  background: #fffdf8;
+  padding: 12px 12px 14px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-3deg);
+  transition: transform 0.3s ease;
+}
+
+.polaroid:hover {
+  transform: rotate(0deg);
+}
+
+.polaroid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.polaroid-caption {
+  display: block;
+  text-align: center;
+  font-family: var(--font-hand);
+  color: var(--ink);
+  font-size: 1.4rem;
+  margin-top: 8px;
+}
+
+/* ---------- estado vazio / carregando ---------- */
+.empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--ink-soft);
+}
+
+.empty .hand {
+  font-size: 1.9rem;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.loading-dots::after {
+  content: '...';
+  animation: dots 1.2s steps(4, end) infinite;
+  display: inline-block;
+  width: 1.2em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+@keyframes dots {
+  0% { width: 0; }
+  100% { width: 1.2em; }
+}
+
+/* ---------- responsivo ---------- */
+@media (max-width: 640px) {
+  body {
+    font-size: 15px;
+  }
+
+  .page {
+    padding: 28px 0 56px;
+  }
+
+  .notebook {
+    padding: 28px 18px 28px 46px;
+    background-image:
+      linear-gradient(90deg, transparent 32px, var(--margin-line) 32px, var(--margin-line) 33px, transparent 33px),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--line-h) - 1px),
+        var(--rule) calc(var(--line-h) - 1px),
+        var(--rule) var(--line-h)
+      );
+  }
+
+  .notebook.spiral::before {
+    left: 6px;
+    width: 14px;
+    background-size: 14px 30px;
+    background-image: radial-gradient(circle at 7px 7px, var(--paper-3) 4px, rgba(0, 0, 0, 0.18) 5px, transparent 6px);
+  }
+
+  .form-actions .btn {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* toasts no tom do blog */
+.Toastify__toast {
+  font-family: var(--font-body);
+  border-radius: 12px !important;
 }
