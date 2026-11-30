@@ -2,7 +2,7 @@
 
 <p align="center">
   Um caderno aberto de ideias, leituras, tecnologia e pensamentos do dia a dia.<br/>
-  Blog pessoal full stack com tema <b>caderno &amp; livros</b>, moderno e totalmente responsivo.
+  Blog pessoal full stack, moderno e totalmente responsivo.
 </p>
 
 <p align="center">
@@ -17,6 +17,11 @@
   <img src="https://img.shields.io/badge/Netlify-deploy-00C7B7?logo=netlify&logoColor=white" alt="Netlify"/>
 </p>
 
+## Repositório do Back-end
+
+<a href="https://github.com/fabyolafc/blog-back">
+<img width="282" src="https://github-readme-stats.vercel.app/api/pin/?username=fabyolafc&repo=blog-back&theme=tokyonight" alt="dev-tasks"/>
+</a>
 ---
 
 ## ✨ Preview
