@@ -19,8 +19,8 @@
       // aplica o tema salvo antes da página aparecer (evita "piscar")
       (function () {
         try {
-          var t = localStorage.getItem('fabyblog:tema');
-          if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          // padrão: tema claro (o escuro só se a pessoa escolher no botão)
+          var t = localStorage.getItem('fabyblog:tema') === 'dark' ? 'dark' : 'light';
           document.documentElement.setAttribute('data-theme', t);
         } catch (e) {}
       })();

@@ -51,7 +51,7 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 - 📝 **Rascunho automático** ao escrever uma nova postagem e **contador de caracteres**
 - 🏷️ **Temas**: CRUD completo exibido como post-its em um mural
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
-- 🌙 **Modo noturno** para leitura (segue o tema do sistema e lembra a sua escolha)
+- 🌙 **Modo noturno** para leitura (o tema claro é o padrão; o site lembra a sua escolha)
 - 📱 **Totalmente responsivo**: menu hambúrguer, layouts adaptados para celular, tablet e desktop
 - 🧭 **Página 404** personalizada, notificações (toasts) e estados de carregamento/vazio
 
