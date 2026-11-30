@@ -1,5 +1,5 @@
 .footer {
-  background: var(--ink);
+  background: var(--footer-bg);
   color: #efe6d8;
   margin-top: 40px;
   position: relative;
@@ -13,7 +13,7 @@
   left: 0;
   right: 0;
   height: 12px;
-  background: radial-gradient(circle at 10px 12px, var(--ink) 8px, transparent 9px) repeat-x;
+  background: radial-gradient(circle at 10px 12px, var(--footer-bg) 8px, transparent 9px) repeat-x;
   background-size: 20px 12px;
 }
 

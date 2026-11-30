@@ -43,12 +43,17 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 
 ### Funcionalidades
 
-- 🔐 **Cadastro e login** de usuários com autenticação por token (JWT)
-- ✍️ **Postagens**: criar, listar, editar e apagar — com filtro por tema
+- 🔐 **Cadastro e login** com autenticação por token (JWT) — a sessão continua ativa ao atualizar a página
+- ⏳ **Sessão expirada**: logout automático com aviso quando o token vence
+- ✍️ **Postagens**: criar, listar, editar e apagar — editar/apagar aparecem só para a autora do post
+- 📖 **Página de leitura** do post completo, com letra capitular e tempo estimado de leitura
+- 🔎 **Busca** por título ou texto (ignora acentos) + **filtro por tema**
+- 📝 **Rascunho automático** ao escrever uma nova postagem e **contador de caracteres**
 - 🏷️ **Temas**: CRUD completo exibido como post-its em um mural
 - 👤 **Perfil**: dados do usuário, edição de perfil e lista das próprias postagens
+- 🌙 **Modo noturno** para leitura (segue o tema do sistema e lembra a sua escolha)
 - 📱 **Totalmente responsivo**: menu hambúrguer, layouts adaptados para celular, tablet e desktop
-- 🔔 Feedback com notificações (toasts) e estados de carregamento/vazio
+- 🧭 **Página 404** personalizada, notificações (toasts) e estados de carregamento/vazio
 
 ---
 

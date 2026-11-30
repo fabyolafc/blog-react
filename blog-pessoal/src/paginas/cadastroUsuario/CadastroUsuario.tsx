@@ -1,5 +1,7 @@
 import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { TokenState } from '../../store/tokens/tokensReducer';
 import User from '../../models/User';
 import { cadastroUsuario } from '../../services/Service';
 import { notify } from '../../utils/notify';
@@ -10,10 +12,16 @@ const vazio: User = { id: 0, nome: '', usuario: '', foto: '', senha: '' };
 
 function CadastroUsuario() {
     const navigate = useNavigate();
+    const token = useSelector<TokenState, TokenState['tokens']>((state) => state.tokens);
     const [carregando, setCarregando] = useState(false);
     const [confirmarSenha, setConfirmarSenha] = useState('');
     const [user, setUser] = useState<User>(vazio);
     const [userResult, setUserResult] = useState<User>(vazio);
+
+    // já logado(a): não precisa se cadastrar
+    useEffect(() => {
+        if (token !== '') navigate('/home');
+    }, [token, navigate]);
 
     useEffect(() => {
         if (userResult.id !== 0) {

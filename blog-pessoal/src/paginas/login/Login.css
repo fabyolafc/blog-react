@@ -8,7 +8,7 @@
 /* ----- capa de livro ----- */
 .auth-cover {
   position: relative;
-  background: var(--wine);
+  background: #8c1c2c;
   background-image:
     linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0) 28px),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px);

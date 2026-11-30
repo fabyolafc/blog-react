@@ -15,6 +15,16 @@
       rel="stylesheet"
     />
     <title>Faby Blog</title>
+    <script>
+      // aplica o tema salvo antes da página aparecer (evita "piscar")
+      (function () {
+        try {
+          var t = localStorage.getItem('fabyblog:tema');
+          if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <noscript>Você precisa habilitar o JavaScript para usar este site.</noscript>

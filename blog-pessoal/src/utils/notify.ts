@@ -32,3 +32,29 @@ export function formatTime(data?: string) {
 }
 
 export const FOTO_AUTORA = `${process.env.PUBLIC_URL}/fotoAutora.jpeg`;
+
+/** Tempo estimado de leitura (≈200 palavras por minuto) */
+export function tempoLeitura(texto?: string) {
+    const palavras = (texto || '').trim().split(/\s+/).filter(Boolean).length;
+    const min = Math.max(1, Math.round(palavras / 200));
+    return `${min} min de leitura`;
+}
+
+/** Remove acentos e deixa minúsculo, para buscas */
+export function normalizar(texto?: string) {
+    return (texto || '')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase();
+}
+
+// Sinaliza que o logout aconteceu por expiração do token
+let sessaoExpirada = false;
+export function marcarSessaoExpirada() {
+    sessaoExpirada = true;
+}
+export function consumirSessaoExpirada() {
+    const valor = sessaoExpirada;
+    sessaoExpirada = false;
+    return valor;
+}

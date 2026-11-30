@@ -48,7 +48,7 @@ function MeusPosts() {
   return (
     <div className="post-grid">
       {posts.map((post, i) => (
-        <PostCard key={post.id} post={post} index={i} autorNome={user?.nome} autorFoto={user?.foto} />
+        <PostCard key={post.id} post={post} index={i} autorNome={user?.nome} autorFoto={user?.foto} souAutora />
       ))}
     </div>
   );

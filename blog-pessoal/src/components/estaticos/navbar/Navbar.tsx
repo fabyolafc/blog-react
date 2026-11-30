@@ -8,6 +8,7 @@ import AutoStoriesIcon from '@mui/icons-material/AutoStories';
 import { addId, addToken } from '../../../store/tokens/actions';
 import { TokenState } from '../../../store/tokens/tokensReducer';
 import { notify } from '../../../utils/notify';
+import ThemeToggle from '../../ui/ThemeToggle';
 import './Navbar.css';
 
 const links = [
@@ -48,15 +49,6 @@ function Navbar() {
                     <span className="brand-hand">blog</span>
                 </Link>
 
-                <button
-                    className="navbar-toggle"
-                    onClick={() => setOpen(!open)}
-                    aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-                    aria-expanded={open}
-                >
-                    {open ? <CloseIcon /> : <MenuIcon />}
-                </button>
-
                 <nav className={`navbar-links ${open ? 'is-open' : ''}`}>
                     {links.map((l) => (
                         <NavLink
@@ -71,6 +63,19 @@ function Navbar() {
                         <LogoutIcon /> Sair
                     </button>
                 </nav>
+
+                <div className="navbar-tools">
+                    <ThemeToggle />
+                    <button
+                        className="navbar-toggle"
+                        onClick={() => setOpen(!open)}
+                        aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+                        aria-expanded={open}
+                    >
+                        {open ? <CloseIcon /> : <MenuIcon />}
+                    </button>
+
+                </div>
             </div>
         </header>
     );

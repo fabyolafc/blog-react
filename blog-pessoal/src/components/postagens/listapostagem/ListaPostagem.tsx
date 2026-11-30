@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
+import SearchIcon from '@mui/icons-material/Search';
+import { normalizar } from '../../../utils/notify';
 import Postagem from '../../../models/Postagem';
 import { busca } from '../../../services/Service';
 import { useAuth } from '../../../hooks/useAuth';
@@ -17,6 +19,7 @@ function ListaPostagem({ embedded = false }: ListaPostagemProps) {
   const [posts, setPosts] = useState<Postagem[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [filtro, setFiltro] = useState<string>('todos');
+  const [busca_, setBusca] = useState('');
 
   useEffect(() => {
     if (token === '') return;
@@ -34,12 +37,30 @@ function ListaPostagem({ embedded = false }: ListaPostagemProps) {
   }, [posts]);
 
   const visiveis = useMemo(() => {
-    const ordenados = [...posts].sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
-    return filtro === 'todos' ? ordenados : ordenados.filter((p) => p.tema?.descricao === filtro);
-  }, [posts, filtro]);
+    const termo = normalizar(busca_.trim());
+    return [...posts]
+      .sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime())
+      .filter((p) => filtro === 'todos' || p.tema?.descricao === filtro)
+      .filter((p) => !termo || normalizar(`${p.titulo} ${p.texto}`).includes(termo));
+  }, [posts, filtro, busca_]);
+
+  const filtrando = filtro !== 'todos' || busca_.trim() !== '';
 
   const conteudo = (
     <>
+      {posts.length > 0 && (
+        <div className="search">
+          <SearchIcon />
+          <input
+            type="search"
+            placeholder="Buscar por título ou texto..."
+            aria-label="Buscar postagens"
+            value={busca_}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+      )}
+
       {temas.length > 0 && (
         <div className="chips" role="group" aria-label="Filtrar por tema">
           <button className={`chip ${filtro === 'todos' ? 'active' : ''}`} onClick={() => setFiltro('todos')}>
@@ -56,6 +77,14 @@ function ListaPostagem({ embedded = false }: ListaPostagemProps) {
       {carregando ? (
         <div className="empty">
           <span className="hand loading-dots">Folheando o caderno</span>
+        </div>
+      ) : visiveis.length === 0 && filtrando ? (
+        <div className="empty">
+          <span className="hand">Nenhuma página encontrada…</span>
+          <p>Tente outra palavra ou outro tema.</p>
+          <button className="btn btn-outline" onClick={() => { setBusca(''); setFiltro('todos'); }}>
+            Limpar filtros
+          </button>
         </div>
       ) : visiveis.length === 0 ? (
         <div className="empty">

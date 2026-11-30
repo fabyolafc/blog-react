@@ -1,10 +1,12 @@
 import React from 'react';
 import { FOTO_AUTORA } from '../../utils/notify';
+import ThemeToggle from '../../components/ui/ThemeToggle';
 
 /** Lado "capa de livro" das telas de login e cadastro */
 function AuthCover() {
     return (
         <aside className="auth-cover">
+            <ThemeToggle className="floating" />
             <div className="auth-cover-inner">
                 <div className="polaroid">
                     <span className="tape" aria-hidden="true" />

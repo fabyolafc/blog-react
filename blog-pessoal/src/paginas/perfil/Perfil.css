@@ -10,7 +10,7 @@
   width: 128px;
   height: 128px;
   border-radius: 50%;
-  border: 5px solid #fff;
+  border: 5px solid var(--card);
   box-shadow: var(--shadow-md);
   overflow: hidden;
   background: var(--wine);

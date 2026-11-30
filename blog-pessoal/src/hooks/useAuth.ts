@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { TokenState } from '../store/tokens/tokensReducer';
-import { notify } from '../utils/notify';
+import { consumirSessaoExpirada, notify } from '../utils/notify';
 
 /**
  * Retorna o token e o id do usuário logado.
@@ -15,7 +15,11 @@ export function useAuth(redirect: boolean = true) {
 
     useEffect(() => {
         if (redirect && token === '') {
-            notify.error('Você precisa estar logado(a)');
+            if (consumirSessaoExpirada()) {
+                notify.warn('Sua sessão expirou. Entre novamente, por favor.');
+            } else {
+                notify.error('Você precisa estar logado(a)');
+            }
             navigate('/login');
         }
     }, [token, navigate, redirect]);

@@ -7,6 +7,30 @@ import { useAuth } from '../../../hooks/useAuth';
 import { notify } from '../../../utils/notify';
 import './CadastroPost.css';
 
+function lerRascunho(chave: string): Partial<Postagem> | null {
+    try {
+        const salvo = localStorage.getItem(chave);
+        if (!salvo) return null;
+        const { titulo = '', texto = '', tema = null } = JSON.parse(salvo);
+        return titulo || texto ? { titulo, texto, tema } : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+const MIN_TITULO = 5;
+const MIN_TEXTO = 10;
+
+function Contador({ valor, minimo }: { valor: string; minimo: number }) {
+    const n = valor.trim().length;
+    const ok = n >= minimo;
+    return (
+        <span className={`hint contador ${ok ? 'ok' : ''}`}>
+            {n} caracteres {ok ? '✓' : `· mínimo ${minimo}`}
+        </span>
+    );
+}
+
 interface CadastroPostProps {
     /** quando usado dentro do modal: fecha o modal ao terminar */
     onDone?: () => void;
@@ -20,18 +44,43 @@ function CadastroPost({ onDone }: CadastroPostProps) {
     const [salvando, setSalvando] = useState(false);
     const editando = id !== undefined && !onDone;
 
-    const [postagem, setPostagem] = useState<Postagem>({
-        id: 0,
-        titulo: '',
-        texto: '',
-        data: '',
-        tema: null,
-        usuario: null,
+    const chaveRascunho = `fabyblog:rascunho:${userId}`;
+    const [postagem, setPostagem] = useState<Postagem>(() => {
+        const base: Postagem = { id: 0, titulo: '', texto: '', data: '', tema: null, usuario: null };
+        return editando ? base : { ...base, ...lerRascunho(chaveRascunho) };
     });
+    const [temRascunho, setTemRascunho] = useState(() => !editando && lerRascunho(chaveRascunho) !== null);
+
+    // rascunho automático (apenas para postagens novas)
+    useEffect(() => {
+        if (editando) return;
+        const { titulo, texto, tema } = postagem;
+        try {
+            if (titulo || texto) {
+                localStorage.setItem(chaveRascunho, JSON.stringify({ titulo, texto, tema }));
+                setTemRascunho(true);
+            } else {
+                localStorage.removeItem(chaveRascunho);
+                setTemRascunho(false);
+            }
+        } catch (e) {
+            // sem localStorage: segue sem rascunho
+        }
+    }, [postagem, editando, chaveRascunho]);
+
+    function descartarRascunho() {
+        setPostagem({ ...postagem, titulo: '', texto: '', tema: null });
+    }
 
     useEffect(() => {
         if (token === '') return;
-        busca('/temas', setTemas, header).catch(() => setTemas([]));
+        busca('/temas', (lista: Tema[]) => {
+            setTemas(lista);
+            // tema do rascunho pode ter sido apagado
+            setPostagem((atual) =>
+                atual.tema && !lista.some((t) => t.id === atual.tema?.id) ? { ...atual, tema: null } : atual
+            );
+        }, header).catch(() => setTemas([]));
         if (editando) {
             buscaId(`/postagens/${id}`, setPostagem, header).catch(() =>
                 notify.error('Não foi possível carregar a postagem.')
@@ -52,12 +101,12 @@ function CadastroPost({ onDone }: CadastroPostProps) {
     async function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
-        if (postagem.titulo.trim().length < 5) {
-            notify.warn('O título precisa ter pelo menos 5 caracteres.');
+        if (postagem.titulo.trim().length < MIN_TITULO) {
+            notify.warn(`O título precisa ter pelo menos ${MIN_TITULO} caracteres.`);
             return;
         }
-        if (postagem.texto.trim().length < 10) {
-            notify.warn('O texto precisa ter pelo menos 10 caracteres.');
+        if (postagem.texto.trim().length < MIN_TEXTO) {
+            notify.warn(`O texto precisa ter pelo menos ${MIN_TEXTO} caracteres.`);
             return;
         }
         if (!postagem.tema) {
@@ -76,7 +125,12 @@ function CadastroPost({ onDone }: CadastroPostProps) {
                 await put('/postagens', dados, setPostagem, header);
                 notify.success('Postagem atualizada!');
             } else {
-                await post('/postagens', dados, setPostagem, header);
+                await post('/postagens', dados, () => undefined, header);
+                try {
+                    localStorage.removeItem(chaveRascunho);
+                } catch (e) {
+                    // ignora
+                }
                 notify.success('Nova página escrita com sucesso!');
             }
             if (onDone) onDone();
@@ -93,16 +147,25 @@ function CadastroPost({ onDone }: CadastroPostProps) {
             <span className="eyebrow">{editando ? 'reescrevendo uma página' : 'página em branco'}</span>
             <h2 className="post-form-title">{editando ? 'Editar postagem' : 'Nova postagem'}</h2>
 
+            {temRascunho && (
+                <div className="rascunho">
+                    <span>📝 Rascunho salvo automaticamente neste navegador.</span>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={descartarRascunho}>
+                        Descartar
+                    </button>
+                </div>
+            )}
+
             <div className="field">
                 <label htmlFor="titulo">Título</label>
                 <input id="titulo" name="titulo" placeholder="Dê um nome à sua ideia" value={postagem.titulo} onChange={updated} />
-                <span className="hint">Mínimo de 5 caracteres</span>
+                <Contador valor={postagem.titulo} minimo={MIN_TITULO} />
             </div>
 
             <div className="field">
                 <label htmlFor="texto">Texto</label>
                 <textarea id="texto" name="texto" placeholder="Escreva aqui o que está pensando..." value={postagem.texto} onChange={updated} />
-                <span className="hint">Mínimo de 10 caracteres</span>
+                <Contador valor={postagem.texto} minimo={MIN_TEXTO} />
             </div>
 
             <div className="field">

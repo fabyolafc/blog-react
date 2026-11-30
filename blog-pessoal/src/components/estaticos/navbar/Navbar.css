@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(251, 246, 236, 0.92);
+  background: var(--nav-bg);
   backdrop-filter: blur(8px);
   border-bottom: 2px dashed var(--paper-3);
 }
@@ -57,6 +57,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
 }
 
 .nav-link {
@@ -92,6 +93,19 @@
 
 .nav-logout {
   margin-left: 10px;
+}
+
+.navbar-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+}
+
+@media (max-width: 860px) {
+  .navbar-tools {
+    margin-left: auto;
+  }
 }
 
 .navbar-toggle {

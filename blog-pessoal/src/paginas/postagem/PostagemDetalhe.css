@@ -1,0 +1,96 @@
+.leitura-wrap {
+  max-width: 780px;
+}
+
+.voltar {
+  margin-bottom: 20px;
+}
+
+.leitura {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.leitura-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-faint);
+  min-height: 32px;
+}
+
+.leitura-titulo {
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  line-height: 1.15;
+  margin: 18px 0 20px;
+  word-break: break-word;
+}
+
+.leitura-autor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.leitura-autor strong {
+  display: block;
+}
+
+.leitura-autor div span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink-faint);
+}
+
+.leitura-autor .avatar {
+  width: 46px;
+  height: 46px;
+}
+
+.leitura-texto {
+  font-size: 1.1rem;
+  line-height: var(--line-h);
+  white-space: pre-line;
+  word-break: break-word;
+  color: var(--ink);
+}
+
+/* letra capitular, como em livro */
+.leitura-texto::first-letter {
+  font-family: var(--font-title);
+  float: left;
+  font-size: 3.3rem;
+  line-height: 0.9;
+  padding: 6px 8px 0 0;
+  color: var(--wine);
+}
+
+.leitura-fim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--paper-3);
+}
+
+.leitura-fim .hand {
+  font-size: 1.8rem;
+}
+
+.leitura-acoes {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .leitura-texto {
+    font-size: 1.02rem;
+  }
+}

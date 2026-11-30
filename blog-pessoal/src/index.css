@@ -30,6 +30,59 @@
   --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.08), 0 2px 6px rgba(60, 40, 20, 0.06);
   --shadow-md: 0 4px 10px rgba(60, 40, 20, 0.08), 0 12px 28px rgba(60, 40, 20, 0.10);
   --line-h: 32px;
+
+  --input-bg: rgba(255, 255, 255, 0.7);
+  --input-solid: #fff;
+  --nav-bg: rgba(251, 246, 236, 0.92);
+  --footer-bg: #2b2420;
+  color-scheme: light;
+}
+
+/* ---------- modo noturno (leitura) ---------- */
+:root[data-theme='dark'] {
+  --paper: #1c1714;
+  --paper-2: #28211d;
+  --paper-3: #3a302a;
+  --card: #241e1a;
+  --ink: #f1e8db;
+  --ink-soft: #c9baa9;
+  --ink-faint: #8f8073;
+  --wine: #b8324a;
+  --wine-dark: #8c1c2c;
+  --wine-soft: rgba(184, 50, 74, 0.2);
+  --sage: #9dbb96;
+  --sage-soft: rgba(157, 187, 150, 0.16);
+  --rule: rgba(255, 255, 255, 0.07);
+  --margin-line: rgba(233, 140, 140, 0.35);
+  --tape: rgba(222, 190, 140, 0.5);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.4);
+  --input-bg: rgba(255, 255, 255, 0.04);
+  --input-solid: #2a231f;
+  --nav-bg: rgba(28, 23, 20, 0.9);
+  --footer-bg: #120e0c;
+  color-scheme: dark;
+}
+
+/* superfícies que continuam claras no escuro (post-its, polaroids):
+   mantêm a "tinta" escura para ter contraste */
+.sticky,
+.post-tag,
+.polaroid,
+.sticky-note,
+.about-likes li {
+  --ink: #2b2420;
+  --ink-soft: #5e534b;
+  --ink-faint: #8a7d72;
+  --paper-2: #f3ead8;
+  --paper-3: #eadfc8;
+  --input-bg: rgba(255, 255, 255, 0.85);
+  --input-solid: #fff;
+  color: var(--ink);
+}
+
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 *,
@@ -229,7 +282,7 @@ img {
   font-family: var(--font-body);
   font-size: 1rem;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--input-bg);
   border: 1.5px solid var(--paper-3);
   border-radius: 10px;
   padding: 12px 14px;
@@ -242,7 +295,7 @@ img {
   min-height: 160px;
   resize: vertical;
   line-height: var(--line-h);
-  background-color: #fff;
+  background-color: var(--input-solid);
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,

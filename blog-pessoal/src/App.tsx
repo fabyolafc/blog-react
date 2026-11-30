@@ -16,6 +16,8 @@ import DeletarPostagem from './components/postagens/deletarPostagem/DeletarPosta
 import DeletarTema from './components/temas/deletarTema/DeletarTema';
 import Perfil from './paginas/perfil/Perfil';
 import Config from './paginas/config/Config';
+import PostagemDetalhe from './paginas/postagem/PostagemDetalhe';
+import NaoEncontrada from './paginas/naoEncontrada/NaoEncontrada';
 import store from './store/store';
 
 function App() {
@@ -40,6 +42,8 @@ function App() {
             <Route path="/deletarTema/:id" element={<DeletarTema />} />
             <Route path="/perfil" element={<Perfil />} />
             <Route path="/config" element={<Config />} />
+            <Route path="/postagem/:id" element={<PostagemDetalhe />} />
+            <Route path="*" element={<NaoEncontrada />} />
           </Routes>
         </main>
         <Footer />
