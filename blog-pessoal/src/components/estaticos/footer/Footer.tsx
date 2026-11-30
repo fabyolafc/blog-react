@@ -1,7 +1,7 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 import InstagramIcon from '@mui/icons-material/Instagram';
-import FacebookIcon from '@mui/icons-material/Facebook';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { TokenState } from '../../../store/tokens/tokensReducer';
@@ -11,7 +11,7 @@ const redes = [
     { href: 'https://www.instagram.com/fabyolacampos/', label: 'Instagram', icon: <InstagramIcon /> },
     { href: 'https://www.linkedin.com/in/fabyola-campos/', label: 'LinkedIn', icon: <LinkedInIcon /> },
     { href: 'https://github.com/fabyolafc', label: 'GitHub', icon: <GitHubIcon /> },
-    { href: 'https://m.facebook.com/fabyola.campos.54', label: 'Facebook', icon: <FacebookIcon /> },
+    { href: 'https://fabyola.netlify.app', label: 'Portfólio', icon: <WorkOutlineIcon /> },
 ];
 
 function Footer() {

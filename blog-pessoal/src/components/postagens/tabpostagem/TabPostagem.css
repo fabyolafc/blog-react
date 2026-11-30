@@ -104,6 +104,11 @@
 .about-likes li:nth-child(2n) { background: var(--sticky-pink); }
 .about-likes li:nth-child(3n) { background: var(--sticky-green); }
 
+.about-portfolio {
+  margin-top: 24px;
+  gap: 8px;
+}
+
 @media (max-width: 820px) {
   .about {
     grid-template-columns: 1fr;

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
 import ListaPostagem from '../listapostagem/ListaPostagem';
 import { FOTO_AUTORA } from '../../../utils/notify';
 import './TabPostagem.css';
@@ -62,6 +63,14 @@ function TabPostagem() {
                   <li key={g}>{g}</li>
                 ))}
               </ul>
+              <a
+                className="btn btn-primary about-portfolio"
+                href="https://fabyola.netlify.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <WorkOutlineIcon fontSize="small" /> Conheça meu portfólio
+              </a>
             </div>
           </div>
         )}

@@ -132,7 +132,7 @@ blog-pessoal/
 
 Apaixonada por tecnologia, livros e café. Sempre em busca de aprender algo novo a cada página.
 
-[LinkedIn](https://www.linkedin.com/in/fabyola-campos/) · [GitHub](https://github.com/fabyolafc) · [Instagram](https://www.instagram.com/fabyolacampos/)
+[LinkedIn](https://www.linkedin.com/in/fabyola-campos/) · [GitHub](https://github.com/fabyolafc) · [Portfólio](https://fabyola.netlify.app) · [Instagram](https://www.instagram.com/fabyolacampos/)
 
 <br clear="left"/>
 
