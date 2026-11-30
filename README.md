@@ -22,7 +22,7 @@
 <a href="https://github.com/fabyolafc/blog-back">
 <img width="282" src="https://github-readme-stats.vercel.app/api/pin/?username=fabyolafc&repo=blog-back&theme=tokyonight" alt="dev-tasks"/>
 </a>
----
+
 
 ## ✨ Preview
 
