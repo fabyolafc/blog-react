@@ -80,55 +80,6 @@ post-its em um mural de cortiça, letra manuscrita e uma paleta inspirada em liv
 
 ---
 
-## 🚀 Como rodar localmente
-
-Pré-requisitos: [Node.js](https://nodejs.org/) (16 ou superior) e npm.
-
-```bash
-# clone o repositório
-git clone https://github.com/fabyolafc/blog-react.git
-cd blog-react/blog-pessoal
-
-# instale as dependências
-npm install
-
-# inicie o projeto
-npm start
-```
-
-> **Node 17 ou superior:** o `react-scripts 4` precisa da opção de OpenSSL legado.
->
-> - PowerShell: `$env:NODE_OPTIONS='--openssl-legacy-provider'; npm start`
-> - Bash: `NODE_OPTIONS=--openssl-legacy-provider npm start`
-
-Acesse **http://localhost:3000**.
-
-> ☕ O backend está no plano gratuito do Render e "dorme" quando fica parado — a primeira requisição pode levar até 1 minuto.
-
----
-
-## 📁 Estrutura
-
-```
-blog-pessoal/
-├── public/               # index.html, favicon e foto da autora
-└── src/
-    ├── components/
-    │   ├── estaticos/    # Navbar e Footer
-    │   ├── postagens/    # lista, card, formulário, modal e exclusão de posts
-    │   ├── temas/        # mural, formulário e exclusão de temas
-    │   └── ui/           # Modal e cartão de confirmação reutilizáveis
-    ├── hooks/            # useAuth (token + redirecionamento)
-    ├── models/           # interfaces TypeScript
-    ├── paginas/          # Login, Cadastro, Home, Perfil e Configurações
-    ├── services/         # instância do Axios e chamadas à API
-    ├── store/            # Redux (token e id)
-    ├── utils/            # notificações e formatação de datas
-    └── index.css         # tema global (cores, fontes, botões, formulários)
-```
-
----
-
 ## 👩🏽‍💻 Autora
 
 <img src="blog-pessoal/public/fotoAutora.jpeg" alt="Fabyola Campos" width="110" align="left" style="border-radius:50%; margin-right:16px"/>
